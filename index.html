@@ -5,6 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Happy Birthday to me — Віка 22</title>
 <meta name="claude:search" content="Мобільний сайт-запрошення на 22-й день народження з настільними іграми. Рожеве тло в клітинку, кремові картки й хмаринки, діагональні стрічки «Запрошую на свій birthday party», місце для дитячого фото в святковому ковпачку. Під час гортання перевертаються 3D гральні кубики, є карта «Спитай удачу», що перевертається й показує передбачення, зворотний відлік, вішліст і анкета «Чи будеш ти?» з побажаннями щодо ігор.">
+<meta name="description" content="Запрошую на свій birthday party ✦ 19 грудня ✦ вечір настільних ігор">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Happy Birthday to me — Віка, 22">
+<meta property="og:description" content="Запрошую на свій birthday party ✦ 19 грудня ✦ вечір настільних ігор">
+<meta property="og:url" content="https://mpedchenko.github.io/HB.Vika22/">
+<meta property="og:image" content="https://mpedchenko.github.io/HB.Vika22/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mpedchenko.github.io/HB.Vika22/preview.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@300;400;500&family=Caveat:wght@500;700&family=Playfair+Display:ital@1&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
@@ -250,7 +260,9 @@ body.locked{overflow:hidden;height:100vh}
 <section class="card rsvp rev">
   <div class="u h">ЧИ БУДЕШ ТИ?</div>
   <form id="rsvpForm" novalidate>
-    <label class="lab" for="gName">Твоє ім'я та прізвище</label>
+
+
+    <label class="lab" for="gName" style="margin-top:4px">Твоє ім'я</label>
     <input class="fld" id="gName" type="text" autocomplete="name">
     <span class="lab">Прийдеш на мій день народження?</span>
     <div class="yns">
@@ -263,7 +275,7 @@ body.locked{overflow:hidden;height:100vh}
     </div>
     <button class="btn send" type="submit">Надіслати</button>
     <div id="rsvpMsg" aria-live="polite"></div>
-    <a class="btn" id="tgLink" href="https://t.me/vikussqq" target="_blank" rel="noopener">Відкрити Telegram</a>
+    <a class="btn" id="tgLink" href="https://t.me/vikussqq" target="_blank" rel="noopener">Написати Віці в Telegram</a>
   </form>
 </section>
 
@@ -409,20 +421,39 @@ footer a{color:var(--ink);font-weight:600;text-decoration:none;border-bottom:1.5
   }
   const msg=document.getElementById('rsvpMsg');
   const tg=document.getElementById('tgLink');
+  /* Відповіді надходять Віці через Telegram-бота */
+  const BOT_TOKEN='9076567200:AAHNEYoebml3fRC3EiByLSpf29tBzO8_JUg';
+  const CHAT_ID='VIKA_CHAT_ID';
+  const sendBtn=document.querySelector('.send');
+  var sent=false;
   document.getElementById('rsvpForm').addEventListener('submit',function(e){
     e.preventDefault();
+    if(sent) return;
     var name=document.getElementById('gName').value.trim();
-    if(!name){msg.textContent='Напиши, будь ласка, своє ім’я';return;}
+    if(!name){msg.textContent='Напиши, будь ласка, своє ім\u2019я';return;}
     if(!answer){msg.textContent='Обери: так чи ні';return;}
-    var text='Відповідь на запрошення Віки (19.12): '+name+' — '+(answer==='yes'?'обов’язково буду!':'на жаль, не зможу');
-    if(answer==='yes'){
-      var other=document.getElementById('gOther').value.trim();
-      if(other) text+='. Побажання щодо гри: '+other;
-    }
+    var other=answer==='yes'?document.getElementById('gOther').value.trim():'';
+    var text='\uD83C\uDFB2 Відповідь на запрошення\n\n'+
+      'Ім\u2019я: '+name+'\n'+
+      'Відповідь: '+(answer==='yes'?'\u2705 буде':'\u274C не зможе')+
+      (other?'\nПобажання щодо гри: '+other:'');
     tg.href='https://t.me/vikussqq?text='+encodeURIComponent(text);
-    tg.classList.add('show');
-    const done=function(ok){msg.textContent=ok?'Текст скопійовано — натисни кнопку нижче й надішли його в Telegram':'Натисни кнопку нижче, щоб надіслати відповідь у Telegram';};
-    try{navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});}catch(err){done(false);}
+    if(!/^-?\d+$/.test(CHAT_ID)){msg.textContent='Надішли відповідь Віці в Telegram:';tg.classList.add('show');return;}
+    sendBtn.disabled=true; sendBtn.textContent='Надсилаємо…'; msg.textContent='';
+    fetch('https://api.telegram.org/bot'+BOT_TOKEN+'/sendMessage',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({chat_id:CHAT_ID,text:text})
+    }).then(function(r){return r.json();}).then(function(d){
+      if(!d.ok) throw new Error(d.description||'error');
+      sent=true;
+      sendBtn.textContent='Надіслано \u2713';
+      msg.textContent=answer==='yes'?'Дякую! Віка вже знає, що ти будеш \u2726':'Дякую, що повідомив(-ла)! Віка отримала відповідь';
+    }).catch(function(){
+      sendBtn.disabled=false; sendBtn.textContent='Надіслати';
+      msg.textContent='Не вдалося надіслати. Спробуй ще раз або напиши Віці напряму:';
+      tg.classList.add('show');
+    });
   });
 
   window.__inviteOk=true;
